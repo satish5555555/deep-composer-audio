@@ -1,0 +1,16 @@
+version: "3.8"
+services:
+  composer:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server/uploads:/app/server/uploads
+      - ./server/checkpoints:/app/server/checkpoints
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]

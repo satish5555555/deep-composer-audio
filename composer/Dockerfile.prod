@@ -1,0 +1,32 @@
+# Production Dockerfile for Composer (includes FluidSynth)
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# System deps
+RUN apt-get update && apt-get install -y --no-install-recommends \ 
+    python3 python3-venv python3-pip python3-setuptools build-essential git wget ca-certificates \ 
+    ffmpeg libsndfile1 libasound2 libjack-jackd2-0 libfluidsynth2 fluidsynth \ 
+ && rm -rf /var/lib/apt/lists/*
+
+# Create app user
+RUN useradd -ms /bin/bash composer
+WORKDIR /home/composer/app
+COPY . /home/composer/app
+RUN chown -R composer:composer /home/composer/app
+USER composer
+
+# Setup virtualenv and install Python deps
+RUN python3 -m venv /home/composer/venv
+ENV PATH="/home/composer/venv/bin:$PATH"
+RUN pip install --upgrade pip setuptools wheel
+RUN pip install -r requirements.txt
+
+# Expose port for FastAPI
+EXPOSE 8000
+
+# Create persistent directories
+RUN mkdir -p /home/composer/app/server/uploads /home/composer/app/server/checkpoints /home/composer/app/server/uploads/outputs
+
+# Default command
+CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,89 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Composer — AI Music</title>
+  <style>
+    body{font-family:Inter, Roboto, sans-serif; padding:24px; max-width:980px; margin:auto;}
+    .box{border:1px solid #ddd;padding:12px;margin-bottom:12px;border-radius:8px;}
+    button{padding:8px 12px;border-radius:6px;}
+    input[type=file]{margin-bottom:8px;}
+  </style>
+</head>
+<body>
+  <h1>Composer — AI Music (demo scaffold)</h1>
+  <div class="box">
+    <h3>Upload file (wav/mp3/mid)</h3>
+    <form action="/upload" method="post" enctype="multipart/form-data">
+      <input type="file" name="file" required/>
+      <button>Upload</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h3>Uploaded Files</h3>
+    <ul>
+      {% for f in files %}
+        <li>{{f}} 
+          <form style="display:inline" action="/delete" method="post">
+            <input type="hidden" name="filename" value="{{f}}"/>
+            <button>Delete</button>
+          </form>
+          <form style="display:inline" action="/improve" method="post">
+            <input type="hidden" name="filename" value="{{f}}"/>
+            <button>Improve</button>
+          </form>
+        </li>
+      {% else %}
+        <li><em>No uploaded files</em></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3>Outputs</h3>
+    <ul>
+      {% for o in outputs %}
+        <li>{{o}} 
+          <a href="/download/{{o}}">Download</a>
+          <form style="display:inline" action="/delete_output" method="post">
+            <input type="hidden" name="filename" value="{{o}}"/>
+            <button>Delete</button>
+          </form>
+        </li>
+      {% else %}
+        <li><em>No outputs</em></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3>Checkpoints</h3>
+    <ul>
+      {% for c in checkpoints %}
+        <li>{{c}}</li>
+      {% else %}
+        <li><em>No checkpoints</em></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3>Train</h3>
+    <form action="/train" method="post">
+      <label>Epochs: <input type="number" name="epochs" value="2" min="1" max="1000"/></label>
+      <button>Start training (background)</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h3>Generate</h3>
+    <form action="/generate" method="post">
+      <label>Prompt: <input name="prompt" value="A calm ambient pad"/></label>
+      <button>Generate (placeholder)</button>
+    </form>
+  </div>
+
+  <footer style="margin-top:20px;color:#666">Note: This scaffold includes the enhancer model and a placeholder generator. Replace the generate endpoint with your full generative model.</footer>
+</body>
+</html>

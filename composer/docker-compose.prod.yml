@@ -1,0 +1,14 @@
+version: "3.8"
+services:
+  composer:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server/uploads:/home/composer/app/server/uploads
+      - ./server/checkpoints:/home/composer/app/server/checkpoints
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
